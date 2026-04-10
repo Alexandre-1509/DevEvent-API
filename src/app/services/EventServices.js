@@ -34,7 +34,7 @@ class EventServices {
 
     const events = await EventRepository.FindAllEvents();
 
-    await redisClient.set("events", JSON.stringify(events));
+    await redisClient.set("events", JSON.stringify(events), { EX: 10 });
 
     if (events.length < 1) {
       return "Ainda não existe eventos cadastrados";
