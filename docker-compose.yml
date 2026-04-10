@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:latest
+    container_name: database-devevent
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: 150924
+      POSTGRES_DB: devevent-db
+    ports:
+      - 5432:5432
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
+  cache:
+    image: redis:alpine
+    container_name: redis-cache
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  api:
+    build: .
+    container_name: devevent-api
+    restart: always
+    ports:
+      - 3000:3000
+    depends_on:
+      - postgres
+
+    volumes:
+      - .:/usr/app
+      - /usr/app/node_modules
+
+    environment:
+      PG_HOST: postgres
+      PG_USER: admin
+      PG_PASS: 150924
+      PG_NAME: devevent-db
+      PORT: 3000
+      JWT_SECRET: 444089c00dc689598e1671f2dc8e1e74
+      REDIS_HOST: cache
+
+volumes:
+  postgres_data:
+  redis_data:
